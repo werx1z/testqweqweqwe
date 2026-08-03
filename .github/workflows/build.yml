@@ -1,4 +1,4 @@
-name: Build Test ImGui
+name: Build Test ImGui + Metal
 
 on:
   push:
@@ -18,7 +18,9 @@ jobs:
         if [ ! -d "ImGui" ]; then
           git clone https://github.com/ocornut/imgui.git ImGui
         fi
-        echo "✅ ImGui cloned"
+        # Копируем stb-файлы в корень (для imgui_widgets.cpp)
+        cp ImGui/misc/stb/*.h ImGui/ || true
+        echo "✅ ImGui ready"
 
     - name: Create imconfig.h
       run: |
@@ -42,8 +44,8 @@ jobs:
           -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
           
         xcodebuild \
-          -project TestImGui.xcodeproj \
-          -scheme TestImGui \
+          -project TestImGuiMetal.xcodeproj \
+          -scheme TestImGuiMetal \
           -configuration Release \
           -sdk iphoneos \
           -arch arm64 \
@@ -53,16 +55,12 @@ jobs:
     - name: Find and copy dylib
       run: |
         mkdir -p output
-        echo "🔍 Searching for .dylib..."
-        find . -name "*.dylib" -type f
-        
         find . -name "*.dylib" -exec cp {} output/ \;
-        echo "📦 Output contents:"
         ls -la output/
 
     - name: Upload
       uses: actions/upload-artifact@v4
       with:
-        name: TestImGui
+        name: TestImGuiMetal
         path: output/
         retention-days: 7
