@@ -146,8 +146,7 @@ void init_dylib() {
         CGRect screenBounds = [UIScreen mainScreen].bounds;
         io.DisplaySize = ImVec2(screenBounds.size.width, screenBounds.size.height);
         
-        // Включаем поддержку тачей
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableTouch;
+        // 🔥 УБРАНО: io.ConfigFlags |= ImGuiConfigFlags_NavEnableTouch;
         
         setup_overlay();
         g_imguiReady = true;
