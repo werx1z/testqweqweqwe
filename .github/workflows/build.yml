@@ -1,0 +1,68 @@
+name: Build Test ImGui
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Clone ImGui
+      run: |
+        if [ ! -d "ImGui" ]; then
+          git clone https://github.com/ocornut/imgui.git ImGui
+        fi
+        echo "✅ ImGui cloned"
+
+    - name: Create imconfig.h
+      run: |
+        if [ ! -f "ImGui/imconfig.h" ]; then
+          echo "#pragma once" > ImGui/imconfig.h
+          echo "// No custom config" >> ImGui/imconfig.h
+        fi
+
+    - name: Install CMake
+      run: brew install cmake
+
+    - name: Build
+      run: |
+        SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+        echo "Using SDK: $SDK"
+        
+        mkdir -p build && cd build
+        cmake .. -G Xcode \
+          -DCMAKE_OSX_SYSROOT=iphoneos \
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
+          -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
+          
+        xcodebuild \
+          -project TestImGui.xcodeproj \
+          -scheme TestImGui \
+          -configuration Release \
+          -sdk iphoneos \
+          -arch arm64 \
+          CODE_SIGN_IDENTITY="" \
+          CODE_SIGNING_REQUIRED=NO
+
+    - name: Find and copy dylib
+      run: |
+        mkdir -p output
+        echo "🔍 Searching for .dylib..."
+        find . -name "*.dylib" -type f
+        
+        find . -name "*.dylib" -exec cp {} output/ \;
+        echo "📦 Output contents:"
+        ls -la output/
+
+    - name: Upload
+      uses: actions/upload-artifact@v4
+      with:
+        name: TestImGui
+        path: output/
+        retention-days: 7
