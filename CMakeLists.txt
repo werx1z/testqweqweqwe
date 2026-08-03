@@ -4,7 +4,6 @@ project(TestImGui)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fobjc-arc -std=c++17 -O2")
 
-# Путь к ImGui (должен лежать в папке ImGui/)
 set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ImGui")
 
 set(SOURCES
@@ -19,7 +18,8 @@ add_library(TestImGui SHARED ${SOURCES})
 
 target_include_directories(TestImGui PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${IMGUI_DIR}
+    ${IMGUI_DIR}          # Путь к imgui.h
+    ${IMGUI_DIR}          # 🔥 ДВАЖДЫ для внутренних файлов
 )
 
 target_link_libraries(TestImGui
